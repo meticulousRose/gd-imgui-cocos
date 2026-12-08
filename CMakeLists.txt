@@ -29,7 +29,7 @@ if (IMGUI_ILL_HANDLE_TOUCHES)
 endif()
 
 target_compile_definitions(${PROJECT_NAME} INTERFACE
-    IMGUI_ENABLE_FREETYPE
+    $<$<NOT:$<PLATFORM_ID:Darwin,iOS>>:IMGUI_ENABLE_FREETYPE> # please work
     IMGUI_USE_STB_SPRINTF
     IMGUI_STB_SPRINTF_FILENAME="stb_sprintf.h"
 )
