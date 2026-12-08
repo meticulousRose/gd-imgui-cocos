@@ -28,6 +28,7 @@ jobs:
         with:
           target: ${{ matrix.config.target }}
           upload: true
+          use-lto: false
 
   merge:
     name: Merge
