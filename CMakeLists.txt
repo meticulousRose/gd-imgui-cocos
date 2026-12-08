@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.14)
 
 project(imgui-cocos)
 
-set(FT_DISABLE_VERSIONING ON CACHE BOOL "" FORCE)
-
 add_library(${PROJECT_NAME} INTERFACE)
 
 set_target_properties(${PROJECT_NAME} PROPERTIES CXX_VISIBILITY_PRESET hidden)
@@ -28,8 +26,16 @@ if (IMGUI_ILL_HANDLE_TOUCHES)
     target_compile_definitions(${PROJECT_NAME} INTERFACE IMGUI_ILL_HANDLE_TOUCHES=1)
 endif()
 
+set(IMGUI_COCOS_USE_FREETYPE ON)
+if (CMAKE_SYSTEM_NAME MATCHES "^(Darwin|iOS)$") # evil apple
+    set(IMGUI_COCOS_USE_FREETYPE OFF)
+endif()
+
+if (IMGUI_COCOS_USE_FREETYPE)
+    set(FT_DISABLE_VERSIONING ON CACHE BOOL "" FORCE)
+    target_compile_definitions(${PROJECT_NAME} INTERFACE IMGUI_ENABLE_FREETYPE)
+endif()
 target_compile_definitions(${PROJECT_NAME} INTERFACE
-    $<$<NOT:$<PLATFORM_ID:Darwin,iOS>>:IMGUI_ENABLE_FREETYPE> # please work
     IMGUI_USE_STB_SPRINTF
     IMGUI_STB_SPRINTF_FILENAME="stb_sprintf.h"
 )
@@ -40,12 +46,6 @@ if (NOT HAS_IMGUI)
     endif()
 
     CPMAddPackage("gh:ocornut/imgui#${IMGUI_VERSION}")
-
-    CPMAddPackage(
-        NAME freetype
-        GITHUB_REPOSITORY freetype/freetype
-        GIT_TAG VER-2-15-0
-    )
 
      CPMAddPackage(
         NAME stb_sprintf
@@ -69,8 +69,20 @@ if (NOT HAS_IMGUI)
         ${imgui_SOURCE_DIR}/imgui_draw.cpp
         ${imgui_SOURCE_DIR}/imgui_demo.cpp
         ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
-        ${imgui_SOURCE_DIR}/misc/freetype/imgui_freetype.cpp
     )
+
+    if (IMGUI_COCOS_USE_FREETYPE)
+        CPMAddPackage(
+            NAME freetype
+            GITHUB_REPOSITORY freetype/freetype
+            GIT_TAG VER-2-15-0
+        )
+
+        target_link_libraries(${PROJECT_NAME} INTERFACE freetype)
+        target_sources(${PROJECT_NAME} INTERFACE
+            ${imgui_SOURCE_DIR}/misc/freetype/imgui_freetype.cpp
+        )
+    endif()
 endif()
 
 if (PROJECT_IS_TOP_LEVEL)
