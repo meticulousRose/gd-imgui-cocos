@@ -27,7 +27,7 @@ if (IMGUI_ILL_HANDLE_TOUCHES)
 endif()
 
 set(IMGUI_COCOS_USE_FREETYPE ON)
-if (CMAKE_SYSTEM_NAME MATCHES "^(Darwin|iOS)$") # evil apple
+if (APPLE OR CMAKE_SYSTEM_NAME MATCHES "^(Darwin|iOS)$" OR GEODE_TARGET_PLATFORM MATCHES "^(Mac|iOS)") # evil apple
     set(IMGUI_COCOS_USE_FREETYPE OFF)
 endif()
 
@@ -57,8 +57,6 @@ if (NOT HAS_IMGUI)
         ${imgui_SOURCE_DIR}
         ${stb_sprintf_SOURCE_DIR}
     )
-
-    target_link_libraries(${PROJECT_NAME} INTERFACE freetype)
 
     target_include_directories(${PROJECT_NAME} INTERFACE ${imgui_SOURCE_DIR})
 
