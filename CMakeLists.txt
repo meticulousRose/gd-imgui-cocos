@@ -2,29 +2,37 @@ cmake_minimum_required(VERSION 3.14)
 
 project(imgui-cocos)
 
-add_library(imgui-cocos INTERFACE)
+set(FT_DISABLE_VERSIONING ON CACHE BOOL "" FORCE)
 
-set_target_properties(imgui-cocos PROPERTIES CXX_VISIBILITY_PRESET hidden)
+add_library(${PROJECT_NAME} INTERFACE)
 
-target_sources(imgui-cocos INTERFACE
+set_target_properties(${PROJECT_NAME} PROPERTIES CXX_VISIBILITY_PRESET hidden)
+
+target_sources(${PROJECT_NAME} INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/backend.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/hooks.cpp
 )
 
-target_include_directories(imgui-cocos INTERFACE include)
+target_include_directories(${PROJECT_NAME} INTERFACE include)
 
 option(HAS_IMGUI "If imgui is already provided externally" OFF)
-set(IMGUI_VERSION "v1.92.4" CACHE STRING "What imgui version to download and use")
+set(IMGUI_VERSION "v1.93.0" CACHE STRING "What imgui version to download and use")
 option(IMGUI_HOOK_EARLY "Hook swapBuffers early, as to show imgui under mod menus. Disable this if you're a mod menu" ON)
 option(IMGUI_ILL_HANDLE_TOUCHES "You'll handle touches" OFF)
 
 if (IMGUI_HOOK_EARLY)
-    target_compile_definitions(imgui-cocos INTERFACE IMGUI_COCOS_HOOK_EARLY=1)
+    target_compile_definitions(${PROJECT_NAME} INTERFACE IMGUI_COCOS_HOOK_EARLY=1)
 endif()
 
 if (IMGUI_ILL_HANDLE_TOUCHES)
-    target_compile_definitions(imgui-cocos INTERFACE IMGUI_ILL_HANDLE_TOUCHES=1)
+    target_compile_definitions(${PROJECT_NAME} INTERFACE IMGUI_ILL_HANDLE_TOUCHES=1)
 endif()
+
+target_compile_definitions(${PROJECT_NAME} INTERFACE
+    IMGUI_ENABLE_FREETYPE
+    IMGUI_USE_STB_SPRINTF
+    IMGUI_STB_SPRINTF_FILENAME="stb_sprintf.h"
+)
 
 if (NOT HAS_IMGUI)
     if (NOT COMMAND CPMAddPackage)
@@ -33,15 +41,35 @@ if (NOT HAS_IMGUI)
 
     CPMAddPackage("gh:ocornut/imgui#${IMGUI_VERSION}")
 
-    target_include_directories(imgui-cocos INTERFACE ${imgui_SOURCE_DIR})
+    CPMAddPackage(
+        NAME freetype
+        GITHUB_REPOSITORY freetype/freetype
+        GIT_TAG VER-2-15-0
+    )
 
-    target_sources(imgui-cocos INTERFACE
+     CPMAddPackage(
+        NAME stb_sprintf
+        GITHUB_REPOSITORY nothings/stb_sprintf
+        GIT_TAG d9d1bb3
+    )
+
+    target_include_directories(${PROJECT_NAME} INTERFACE
+        ${imgui_SOURCE_DIR}
+        ${stb_sprintf_SOURCE_DIR}
+    )
+
+    target_link_libraries(${PROJECT_NAME} INTERFACE freetype)
+
+    target_include_directories(${PROJECT_NAME} INTERFACE ${imgui_SOURCE_DIR})
+
+    target_sources(${PROJECT_NAME} INTERFACE
         ${imgui_SOURCE_DIR}/imgui.cpp
         ${imgui_SOURCE_DIR}/imgui_widgets.cpp
         ${imgui_SOURCE_DIR}/imgui_tables.cpp
         ${imgui_SOURCE_DIR}/imgui_draw.cpp
         ${imgui_SOURCE_DIR}/imgui_demo.cpp
         ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
+        ${imgui_SOURCE_DIR}/misc/freetype/imgui_freetype.cpp
     )
 endif()
 
