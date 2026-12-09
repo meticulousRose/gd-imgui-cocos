@@ -250,6 +250,7 @@ class $modify(ImGuiCocosCCTouchDispatcher, CCTouchDispatcher) {
 			io.AddMouseButtonEvent(0, true);
 		} else if (type == CCTOUCHENDED || type == CCTOUCHCANCELLED) {
 			io.AddMouseButtonEvent(0, false);
+			io.AddMousePosEvent(-std::numeric_limits<float>::max(), -std::numeric_limits<float>::max());
 			activeTouchId = -1;
 		}
 
