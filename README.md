@@ -18,7 +18,7 @@ target_link_libraries(${PROJECT_NAME} imgui-cocos)
 You may specify what version of imgui you want to use by setting `IMGUI_VERSION` before including the library:
 
 ```cmake
-set(IMGUI_VERSION "v1.93.0")
+set(IMGUI_VERSION "v1.92.4")
 CPMAddPackage("gh:meticulousRose/gd-imgui-cocos#...")
 ```
 
