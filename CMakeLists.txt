@@ -26,11 +26,6 @@ if (IMGUI_ILL_HANDLE_TOUCHES)
     target_compile_definitions(${PROJECT_NAME} INTERFACE IMGUI_ILL_HANDLE_TOUCHES=1)
 endif()
 
-set(IMGUI_COCOS_USE_FREETYPE ON)
-if (APPLE OR CMAKE_SYSTEM_NAME MATCHES "^(Darwin|iOS)$" OR GEODE_TARGET_PLATFORM MATCHES "^(Mac|iOS)") # evil apple
-    set(IMGUI_COCOS_USE_FREETYPE OFF)
-endif()
-
 if (IMGUI_COCOS_USE_FREETYPE)
     set(FT_DISABLE_VERSIONING ON CACHE BOOL "" FORCE)
     target_compile_definitions(${PROJECT_NAME} INTERFACE IMGUI_ENABLE_FREETYPE)
@@ -47,14 +42,29 @@ if (NOT HAS_IMGUI)
 
     CPMAddPackage("gh:ocornut/imgui#${IMGUI_VERSION}")
 
-     CPMAddPackage(
+    CPMAddPackage(
         NAME stb_sprintf
         GITHUB_REPOSITORY nothings/stb_sprintf
         GIT_TAG d9d1bb3
     )
+    
+    CPMAddPackage(
+        NAME freetype
+        GITHUB_REPOSITORY freetype/freetype
+        GIT_TAG VER-2-15-0
+        OPTIONS
+            "FT_DISABLE_ZLIB ON"
+            "FT_DISABLE_BZIP2 ON"
+            "FT_DISABLE_PNG ON"
+            "FT_DISABLE_BROTLI ON"
+            "FT_DISABLE_HVF ON" # evil apple
+    )
 
+    target_link_libraries(${PROJECT_NAME} INTERFACE freetype)
+        
     target_include_directories(${PROJECT_NAME} INTERFACE
         ${imgui_SOURCE_DIR}
+        ${imgui_SOURCE_DIR}/misc/freetype
         ${stb_sprintf_SOURCE_DIR}
     )
 
@@ -67,20 +77,8 @@ if (NOT HAS_IMGUI)
         ${imgui_SOURCE_DIR}/imgui_draw.cpp
         ${imgui_SOURCE_DIR}/imgui_demo.cpp
         ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
+        ${imgui_SOURCE_DIR}/misc/freetype/imgui_freetype.cpp
     )
-
-    if (IMGUI_COCOS_USE_FREETYPE)
-        CPMAddPackage(
-            NAME freetype
-            GITHUB_REPOSITORY freetype/freetype
-            GIT_TAG VER-2-15-0
-        )
-
-        target_link_libraries(${PROJECT_NAME} INTERFACE freetype)
-        target_sources(${PROJECT_NAME} INTERFACE
-            ${imgui_SOURCE_DIR}/misc/freetype/imgui_freetype.cpp
-        )
-    endif()
 endif()
 
 if (PROJECT_IS_TOP_LEVEL)
