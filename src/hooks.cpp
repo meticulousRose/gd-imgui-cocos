@@ -9,25 +9,45 @@ using cocos2d::enumKeyCodes;
 #include <Geode/modify/CCKeyboardDispatcher.hpp>
 
 #include <imgui.h>
+#include <imgui_internal.h>
 
 using namespace geode::prelude;
 
-#if !defined(GEODE_IS_IOS) && !defined(IMGUI_ILL_HANDLE_TOUCHES)
-class $modify(ImGuiCocosCCMouseDispatcher, CCMouseDispatcher) {
-	bool dispatchScrollMSG(float y, float x) {
-		if (!ImGuiCocos::get().isInitialized())
-			return CCMouseDispatcher::dispatchScrollMSG(y, x);
+#ifndef IMGUI_ILL_HANDLE_TOUCHES
+static constexpr float SCROLL_SENSITIVITY = 10;
 
-		auto& io = ImGui::GetIO();
-		static constexpr float scrollMult = 1.f / 10.f;
-		io.AddMouseWheelEvent(x * scrollMult, -y * scrollMult);
+#ifndef GEODE_IS_IOS
+class $modify(CCMouseDispatcher) {
+    bool dispatchScrollMSG(float y, float x) {
+        if (!ImGuiCocos::get().isInitialized())
+            return CCMouseDispatcher::dispatchScrollMSG(y, x);
 
-		if (!io.WantCaptureMouse) {
-			return CCMouseDispatcher::dispatchScrollMSG(y, x);
-		}
-		return true;
-	}
+        auto& io = ImGui::GetIO();
+        io.AddMouseWheelEvent(x / SCROLL_SENSITIVITY, -y / SCROLL_SENSITIVITY);
+
+        if (!io.WantCaptureMouse)
+            return CCMouseDispatcher::dispatchScrollMSG(y, x);
+
+        return true;
+    }
 };
+#else
+
+$on_mod(Loaded) {
+    ScrollWheelEvent().listen([](float x, float y) {
+        if (!ImGuiCocos::get().isInitialized())
+			return ListenerResult::Propagate;
+
+        auto& io = ImGui::GetIO();
+        io.AddMouseWheelEvent(x / SCROLL_SENSITIVITY, -y / SCROLL_SENSITIVITY);
+
+        if (!io.WantCaptureMouse)
+            return ListenerResult::Propagate;
+
+        return ListenerResult::Stop;
+    }).leak();
+}
+#endif
 #endif
 
 // 2.2 adds some new arguments to the dispatchers
